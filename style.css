@@ -44,29 +44,247 @@ body, html {
 }
 
 /* --- 第一屏：Hero Section --- */
-.hero-section { background-color: var(--white); align-items: center; }
-.hero-carousel { width: 80%; height: 60vh; border-radius: 30px; overflow: hidden; padding: 10px; border: 1px solid #ddd; position: relative; }
-.hero-carousel img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
-.hero-dots { position: absolute; right: 5%; top: 30%; display: flex; flex-direction: column; gap: 15px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--text-dark); cursor: pointer; background: transparent; }
-.dot.active { background-color: var(--text-dark); }
-.hero-bottom-bar { width: 100%; position: absolute; bottom: 5%; display: flex; justify-content: space-between; align-items: center; padding: 0 10%; box-sizing: border-box; }
-.main-title { font-size: 2rem; letter-spacing: 5px; margin: 0; position: absolute; left: 50%; transform: translateX(-50%); }
+.hero-section { 
+    background-color: var(--white); 
+    align-items: center; 
+    justify-content: flex-start; /* 讓整個內容從置中改為靠上排 */
+    padding-top: 8vh; /* 距離頂部留 8% 視窗高度 (可自行微調) */
+}
 
-/* --- 第二屏：分館介紹 --- */
-.branch-section { background-color: var(--beige); }
-.branch-container { display: flex; justify-content: space-around; gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
-.branch-card { display: flex; flex-direction: column; align-items: center; width: 30%; }
-.branch-title { background: linear-gradient(100deg, #d3c7ba 0%, #e6dacd 100%); padding: 5px 20px; border-radius: 20px 50px 20px 50px; margin-bottom: 20px; font-weight: bold; }
-.branch-img-container { width: 100%; aspect-ratio: 3/4; border: 1px solid #ccc; padding: 10px; border-radius: 20px; margin-bottom: 20px; background: var(--white); }
-.branch-img-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.hero-carousel { 
+    width: 80%; 
+    height: 60vh; 
+    border-radius: 30px; 
+    overflow: hidden; /* 隱藏超出軌道的照片 */
+    padding: 10px; 
+    border: 1px solid #ddd; 
+    position: relative; 
+    user-select: none; /* 防止滑鼠拖曳時反白到其他元素 */
+}
+
+/* 滑動軌道，讓 3 張圖橫向排列 */
+.hero-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.3s ease-out; /* 滑動的平滑過渡 */
+    cursor: grab; /* 提示可抓取 */
+}
+
+.hero-track:active {
+    cursor: grabbing; /* 抓取中的游標 */
+}
+
+.hero-slide { 
+    flex: 0 0 100%; /* 確保每張圖嚴格佔滿 100% 容器寬度，解決滑不動的問題 */
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+    border-radius: 20px; 
+    pointer-events: none; /* 防止圖片自帶的拖曳干擾 */
+}
+
+/* 點點對齊照片置中 */
+.hero-dots { 
+    position: absolute; 
+    right: 30px; /* 距離照片右側邊緣 */
+    top: 50%; /* 針對照片容器垂直置中 */
+    transform: translateY(-50%); /* 精準修正置中位置 */
+    display: flex; 
+    flex-direction: column; 
+    gap: 15px; 
+    z-index: 10;
+}
+
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--text-dark); cursor: pointer; background: transparent; transition: 0.3s;}
+.dot.active { background-color: var(--text-dark); transform: scale(1.2); /* 當前圓點稍微放大 */}
+
+.hero-bottom-bar { 
+    width: 100%; 
+    position: absolute; 
+    bottom: 12%; /* 從原本的 5% 往上提，讓標題跟按鈕也一起往上 */
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 0 10%; 
+    box-sizing: border-box; 
+}
+
+/* 第一屏標題容器（保持在底部正中央） */
+.hero-title-wrapper {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* 讓英文對齊中文的左側開頭 */
+    z-index: 10;
+}
+
+/* 英文小字（與第三屏相同的手繪感） */
+.hero-en-title {
+    font-family: 'Brush Script MT', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 1.5rem; /* 配合放大後的中文稍微調大 */
+    color: #888;
+    margin-bottom: -10px; /* 往下靠近中文，製造疊加感 */
+    margin-left: 5px;
+}
+
+/* 悠揚小筑 主標題 */
+.main-title {
+    font-size: 4rem; /* 從原本的 2rem 放大兩倍！ */
+    letter-spacing: 5px;
+    margin: 0;
+    color: var(--dark-gray);
+    position: relative; /* 為了讓底色可以絕對定位在它身上 */
+    z-index: 1;
+}
+
+/* 悠揚小筑的卡其色手繪底色 */
+.main-title::after {
+    content: '';
+    position: absolute;
+    bottom: 8px; /* 調整底色垂直位置 */
+    left: -5px; /* 稍微超出文字一點點比較自然 */
+    width: calc(100% + 5px); /* 寬度涵蓋整個字 */
+    height: 35%; /* 只蓋住文字下半部 */
+    background-color: #d3c7ba; /* 卡其色 */
+    z-index: -1; /* 墊在文字後方 */
+    border-radius: 2px;
+    opacity: 0.9;
+    transform: skewX(-15deg); /* 微微傾斜的手繪感 */
+}
+
+/* --- 第二屏：分館介紹 修正版 (僅放大照片主體) --- */
+.branch-section { 
+    background-color: var(--beige); 
+    padding: 5rem 2rem; /* 再增加上下邊距，內容更顯得開闊大氣 */
+}
+
+.branch-container { 
+    display: flex; 
+    justify-content: space-around; 
+    gap: 80px; /* 進一步調寬間距 */
+    max-width: 1400px; 
+    margin: 0 auto; 
+    width: 100%; 
+}
+
+.branch-card { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    width: calc(33.33% - 53.33px); /* 重新計算寬度以適應新 Gap */
+    transition: none; /* 核心修正：移除卡片整體的 Hover 過渡 */
+}
+
+/* 核心修正：移除整個卡片的浮動與放大特效，確保標題不跟著跑 */
+.branch-card:hover {
+    transform: none; /* */
+    box-shadow: none; /* */
+}
+
+/* 核心新增：優化放大特效。當滑鼠移到卡片上時，僅讓包裹照片的容器放大 */
+.branch-card:hover .branch-img-container {
+    transform: translateY(-8px) scale(1.05); /* 向上浮動和放大照片 */
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* 增加深度陰影 */
+}
+
+.branch-title { 
+    background: linear-gradient(100deg, #d3c7ba 0%, #e6dacd 100%); 
+    padding: 8px 25px; 
+    border-radius: 20px 50px 20px 50px; 
+    margin-bottom: 25px; 
+    font-weight: bold; 
+    font-size: 1.2rem; 
+    position: relative; /*確保不會被陰影蓋住*/
+    z-index: 5;
+}
+
+.branch-img-container { 
+    width: 100%; 
+    aspect-ratio: 3/4; 
+    border: 1px solid #ccc; 
+    padding: 12px; 
+    border-radius: 25px; 
+    margin-bottom: 25px; 
+    background: var(--white); 
+    transition: all 0.3s ease; /* 將過渡移到此處 */
+    overflow: hidden; /*確保放大時圓角還在*/
+    z-index: 10;
+    position: relative;
+}
+
+.branch-img-container img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+    border-radius: 15px; 
+}
+
+/* more 按鈕，確保 Hover 特效還在 */
+.branch-card .btn-pill {
+    position: relative;
+    z-index: 5;
+}
 
 /* --- 第三屏：精選房型 (3D 輪播) --- */
 .room-section {
     background-color: var(--white);
     align-items: center;
+    position: relative; /* 確保標題能絕對定位 */
+    padding-top: 80px;  /* 稍微預留上方空間 */
 }
 
+/* ================================ */
+/* 新增：左上角標題與手繪卡其底色  */
+/* ================================ */
+.room-section-header {
+    position: absolute;
+    top: 60px;
+    left: 10%; /* 對齊畫面左側大約 10% 的位置 */
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+
+.room-en-title {
+    font-family: 'Brush Script MT', 'Comic Sans MS', cursive, sans-serif; /* 帶點手繪感字體 */
+    font-size: 1.2rem;
+    color: #888;
+    margin-bottom: -5px; /* 讓英文字靠近中文一點 */
+    margin-left: 5px;
+}
+
+.room-zh-title {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--dark-gray);
+    position: relative;
+    margin: 0;
+    padding: 0 10px;
+    letter-spacing: 3px;
+    z-index: 1;
+}
+
+/* 用偽元素模擬「卡其色螢光筆畫過」的底色效果 */
+.room-zh-title::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    width: 100%;
+    height: 40%; /* 只蓋住文字下半部 */
+    background-color: #d3c7ba; /* 你的卡其色 */
+    z-index: -1; /* 墊在文字後方 */
+    border-radius: 2px;
+    opacity: 0.9;
+    transform: skewX(-15deg); /* 微微傾斜，增加手繪刷色的自然感 */
+}
+
+/* ================================ */
+/* 升級：高級飯店風格 3D 切換動畫  */
+/* ================================ */
 .carousel-3d-container {
     display: flex;
     align-items: center;
@@ -74,11 +292,10 @@ body, html {
     width: 100%;
     height: 60vh;
     position: relative;
-    perspective: 1000px; /* 創造 3D 空間感 */
-    overflow: hidden; /* 防止兩側破圖 */
+    perspective: 1200px; /* 加深透視感 */
+    overflow: hidden; 
 }
 
-/* 確保左右按鈕在最上層 */
 .nav-btn {
     background: none;
     border: 1px solid var(--text-dark);
@@ -104,13 +321,17 @@ body, html {
 
 .room-card {
     position: absolute;
-    width: 50%; /* 主圖寬度 */
+    width: 50%; 
     height: 80%;
-    transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* 平滑過渡動畫 */
+    /* 核心升級：加長過渡時間至 0.8s，並使用自訂曲線，做出平滑緩停的高級感 */
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                opacity 0.8s ease, 
+                filter 0.8s ease,
+                box-shadow 0.5s ease; 
     border-radius: 25px;
     padding: 10px;
     background: var(--white);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
     border: 1px solid #eee;
     z-index: 0;
     cursor: pointer;
@@ -124,7 +345,6 @@ body, html {
     display: block;
 }
 
-/* --- 3D 狀態類別 --- */
 .room-card.center {
     transform: translate3d(0, 0, 0) scale(1);
     z-index: 10;
@@ -133,7 +353,8 @@ body, html {
 }
 
 .room-card.center:hover {
-    transform: translate3d(0, -10px, 0) scale(1.02); /* 鼠標懸停微放大 */
+    transform: translate3d(0, -10px, 0) scale(1.02); 
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15); /* Hover 陰影變深 */
 }
 
 .room-card.left {
@@ -156,6 +377,29 @@ body, html {
     z-index: 1;
     pointer-events: none;
 }
+
+.room-info-overlay {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.room-info-overlay span {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--text-dark);
+    font-size: 0.9rem;
+    font-weight: bold;
+    width: fit-content;
+}
+
+.room-bottom-links { margin-top: 30px; display: flex; gap: 20px; z-index: 20;}
 
 /* 房型資訊浮層：精準蓋在照片上不跑版 */
 .room-info-overlay {
@@ -184,3 +428,25 @@ body, html {
 /* --- 第四屏：聯絡資訊 --- */
 .contact-section { background-color: var(--dark-gray); color: var(--white); align-items: center; }
 .contact-content { width: 60%; max-width: 600px; line-height: 2; letter-spacing: 1px; }
+
+/* ================================ */
+/* 滾動視差與進場動畫 (Scroll Reveal)  */
+/* ================================ */
+
+/* 初始狀態：往下沉 60px 並且透明 */
+.reveal {
+    opacity: 0;
+    transform: translateY(60px);
+    transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); /* 高級平滑曲線 */
+}
+
+/* 觸發狀態：回到原位並浮現 */
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 讓第二屏的分館卡片有「接力」出現的層次感 */
+.branch-card:nth-child(1).reveal { transition-delay: 0.1s; }
+.branch-card:nth-child(2).reveal { transition-delay: 0.3s; }
+.branch-card:nth-child(3).reveal { transition-delay: 0.5s; }

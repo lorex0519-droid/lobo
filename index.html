@@ -9,13 +9,26 @@
 <body>
 
     <section class="section hero-section" id="hero">
-        <div class="hero-carousel">
-            <img id="hero-img" src="https://placehold.co/1200x600/eee/999?text=Hero+Image" alt="Hero">
-        </div>
-        <div class="hero-dots" id="hero-dots">
+        <div class="hero-carousel" id="hero-carousel">
+            <div class="hero-track" id="hero-track">
+                <img src="" alt="Hero 1" class="hero-slide">
+                <img src="" alt="Hero 2" class="hero-slide">
+                <img src="" alt="Hero 3" class="hero-slide">
             </div>
+            
+            <div class="hero-dots" id="hero-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
         <div class="hero-bottom-bar">
-            <div></div> <h1 class="main-title">悠揚小筑</h1>
+            <div></div> <div class="hero-title-wrapper">
+                <span class="hero-en-title">Lyrical Cottage</span>
+                <h1 class="main-title">悠揚小筑</h1>
+            </div>
+            
             <a href="#booking" class="btn-pill btn-invert">線上訂房</a>
         </div>
     </section>
@@ -26,6 +39,12 @@
     </section>
 
     <section class="section room-section" id="rooms">
+        
+        <div class="room-section-header">
+            <span class="room-en-title">Room</span>
+            <h2 class="room-zh-title">精選套房</h2>
+        </div>
+
         <div class="carousel-3d-container">
             <button class="nav-btn prev-btn" id="room-prev">&#8592;</button>
             <div class="carousel-3d" id="room-carousel">
