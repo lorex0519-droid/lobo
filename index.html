@@ -3,41 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>出租套房展示</title>
+    <title>悠揚小筑</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-    <header class="hero-section">
-        <div class="top-nav">
-            <div class="menu-icon">☰</div>
-            <div class="logo-placeholder">照片展示</div>
+    <section class="section hero-section" id="hero">
+        <div class="hero-carousel">
+            <img id="hero-img" src="https://placehold.co/1200x600/eee/999?text=Hero+Image" alt="Hero">
         </div>
-        <div class="main-title-box">
-            <h1>出租套房名字</h1>
+        <div class="hero-dots" id="hero-dots">
+            </div>
+        <div class="hero-bottom-bar">
+            <div></div> <h1 class="main-title">悠揚小筑</h1>
+            <a href="#booking" class="btn-pill btn-invert">線上訂房</a>
         </div>
-    </header>
-
-    <section class="buildings-container" id="buildings-app">
-        <div class="loading">載入中...</div>
     </section>
 
-    <section class="room-selection">
-        <h2>精選房型</h2>
-        <div class="slider-wrapper">
-            <div class="side-photo left"></div>
-            <div class="main-photo-card">
-                <div class="photo-area" id="slider-img">照片</div>
-                <div class="info-tag">一館</div>
-                <div class="title-tag">雙人房</div>
-                <button class="slider-more">more</button>
-                <div class="nav-arrows">
-                    <span class="arrow" onclick="prevRoom()">←</span>
-                    <span class="arrow" onclick="nextRoom()">→</span>
-                </div>
+    <section class="section branch-section" id="branches">
+        <div class="branch-container" id="branch-container">
             </div>
-            <div class="side-photo right"></div>
+    </section>
+
+    <section class="section room-section" id="rooms">
+        <div class="carousel-3d-container">
+            <button class="nav-btn prev-btn" id="room-prev">&#8592;</button>
+            <div class="carousel-3d" id="room-carousel">
+                </div>
+            <button class="nav-btn next-btn" id="room-next">&#8594;</button>
+        </div>
+        <div class="room-bottom-links">
+            <a href="detail.html?hall=1" class="btn-pill">一館全部房型</a>
+            <a href="detail.html?hall=2" class="btn-pill">二館全部房型</a>
+            <a href="detail.html?hall=3" class="btn-pill">三館全部房型</a>
+        </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+        <div class="contact-content">
+            <h2>聯絡方式</h2>
+            <div id="contact-info">
+                </div>
         </div>
     </section>
 

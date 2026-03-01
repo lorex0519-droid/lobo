@@ -1,55 +1,186 @@
-/* 基本設定 */
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", sans-serif; }
-body { padding: 20px; color: #333; }
-
-/* 三館排版 */
-.buildings-container {
-    display: flex;
-    justify-content: space-between;
-    gap: 30px;
-    margin: 50px 0;
+/* 全域變數與基礎設定 */
+:root {
+    --white: #ffffff;
+    --beige: #F9F6F0;
+    --dark-gray: #333333;
+    --text-dark: #333;
+    --transition-speed: 0.3s;
 }
 
-.building-card {
-    flex: 1;
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+.section {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: 2rem;
+    box-sizing: border-box;
 }
 
-/* 依照草圖的框線設計 */
-.b-title, .b-intro, .b-photo {
-    border: 1px solid #000;
-    margin-bottom: 10px;
-    padding: 10px;
-    text-align: center;
+/* 膠囊按鈕與特效 */
+.btn-pill {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid var(--text-dark);
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+    background: transparent;
 }
 
-.b-photo {
-    height: 250px;
+.btn-pill.btn-invert:hover, .btn-pill:hover {
+    background-color: var(--text-dark);
+    color: var(--white);
+}
+
+/* --- 第一屏：Hero Section --- */
+.hero-section { background-color: var(--white); align-items: center; }
+.hero-carousel { width: 80%; height: 60vh; border-radius: 30px; overflow: hidden; padding: 10px; border: 1px solid #ddd; position: relative; }
+.hero-carousel img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+.hero-dots { position: absolute; right: 5%; top: 30%; display: flex; flex-direction: column; gap: 15px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--text-dark); cursor: pointer; background: transparent; }
+.dot.active { background-color: var(--text-dark); }
+.hero-bottom-bar { width: 100%; position: absolute; bottom: 5%; display: flex; justify-content: space-between; align-items: center; padding: 0 10%; box-sizing: border-box; }
+.main-title { font-size: 2rem; letter-spacing: 5px; margin: 0; position: absolute; left: 50%; transform: translateX(-50%); }
+
+/* --- 第二屏：分館介紹 --- */
+.branch-section { background-color: var(--beige); }
+.branch-container { display: flex; justify-content: space-around; gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
+.branch-card { display: flex; flex-direction: column; align-items: center; width: 30%; }
+.branch-title { background: linear-gradient(100deg, #d3c7ba 0%, #e6dacd 100%); padding: 5px 20px; border-radius: 20px 50px 20px 50px; margin-bottom: 20px; font-weight: bold; }
+.branch-img-container { width: 100%; aspect-ratio: 3/4; border: 1px solid #ccc; padding: 10px; border-radius: 20px; margin-bottom: 20px; background: var(--white); }
+.branch-img-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+
+/* --- 第三屏：精選房型 (3D 輪播) --- */
+.room-section {
+    background-color: var(--white);
+    align-items: center;
+}
+
+.carousel-3d-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    width: 100%;
+    height: 60vh;
+    position: relative;
+    perspective: 1000px; /* 創造 3D 空間感 */
+    overflow: hidden; /* 防止兩側破圖 */
 }
 
-.b-photo img { width: 100%; height: 100%; object-fit: cover; }
-
-/* More 按鈕：靠右 + 變色效果 */
-.more-wrapper { display: flex; justify-content: flex-end; }
-.more-btn {
-    border: 1px solid #000;
-    background: #fff;
-    padding: 5px 20px;
+/* 確保左右按鈕在最上層 */
+.nav-btn {
+    background: none;
+    border: 1px solid var(--text-dark);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
     cursor: pointer;
+    z-index: 50;
     transition: 0.3s;
+    flex-shrink: 0;
+    margin: 0 20px;
+}
+.nav-btn:hover { background: var(--text-dark); color: var(--white); }
+
+.carousel-3d {
+    position: relative;
+    width: 80%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-.more-btn:hover {
-    background: #000;
-    color: #fff;
+.room-card {
+    position: absolute;
+    width: 50%; /* 主圖寬度 */
+    height: 80%;
+    transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* 平滑過渡動畫 */
+    border-radius: 25px;
+    padding: 10px;
+    background: var(--white);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border: 1px solid #eee;
+    z-index: 0;
+    cursor: pointer;
 }
 
-/* 輪播區塊簡易樣式 */
-.slider-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; position: relative; }
-.main-photo-card { border: 1px solid #000; width: 400px; padding: 20px; text-align: center; }
-.side-photo { width: 100px; height: 200px; border: 1px solid #ccc; opacity: 0.5; }
+.room-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 15px;
+    display: block;
+}
+
+/* --- 3D 狀態類別 --- */
+.room-card.center {
+    transform: translate3d(0, 0, 0) scale(1);
+    z-index: 10;
+    opacity: 1;
+    filter: blur(0px);
+}
+
+.room-card.center:hover {
+    transform: translate3d(0, -10px, 0) scale(1.02); /* 鼠標懸停微放大 */
+}
+
+.room-card.left {
+    transform: translate3d(-45%, 0, -100px) scale(0.85);
+    z-index: 5;
+    opacity: 0.6;
+    filter: blur(3px);
+}
+
+.room-card.right {
+    transform: translate3d(45%, 0, -100px) scale(0.85);
+    z-index: 5;
+    opacity: 0.6;
+    filter: blur(3px);
+}
+
+.room-card.hidden {
+    transform: translate3d(0, 0, -200px) scale(0.5);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 房型資訊浮層：精準蓋在照片上不跑版 */
+.room-info-overlay {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.room-info-overlay span {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--text-dark);
+    font-size: 0.9rem;
+    font-weight: bold;
+    width: fit-content;
+}
+
+.room-bottom-links { margin-top: 30px; display: flex; gap: 20px; }
+
+/* --- 第四屏：聯絡資訊 --- */
+.contact-section { background-color: var(--dark-gray); color: var(--white); align-items: center; }
+.contact-content { width: 60%; max-width: 600px; line-height: 2; letter-spacing: 1px; }
