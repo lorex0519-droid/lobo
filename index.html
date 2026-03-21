@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>悠揚小筑</title>
+    <title>小麻雀的家</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,25 +11,19 @@
     <section class="section hero-section" id="hero">
         <div class="hero-carousel" id="hero-carousel">
             <div class="hero-track" id="hero-track">
-                <img src="" alt="Hero 1" class="hero-slide">
-                <img src="" alt="Hero 2" class="hero-slide">
-                <img src="" alt="Hero 3" class="hero-slide">
-            </div>
+                </div>
             
             <div class="hero-dots" id="hero-dots">
-                <div class="dot active"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
+                </div>
         </div>
 
-        <div class="hero-bottom-bar">
-            <div></div> <div class="hero-title-wrapper">
-                <span class="hero-en-title">Lyrical Cottage</span>
-                <h1 class="main-title">悠揚小筑</h1>
+        <div class="hero-info-bar">
+            <div class="hero-title-wrapper">
+                <span class="hero-en-title">Sparrow's place</span>
+                <h1 class="main-title">小麻雀的家</h1>
             </div>
             
-            <a href="#booking" class="btn-pill btn-invert">線上訂房</a>
+            <a href="info.html?id=booking" class="btn-pill btn-invert">訂房資訊</a>
         </div>
     </section>
 
@@ -39,7 +33,6 @@
     </section>
 
     <section class="section room-section" id="rooms">
-        
         <div class="room-section-header">
             <span class="room-en-title">Room</span>
             <h2 class="room-zh-title">精選套房</h2>
@@ -48,24 +41,27 @@
         <div class="carousel-3d-container">
             <button class="nav-btn prev-btn" id="room-prev">&#8592;</button>
             <div class="carousel-3d" id="room-carousel">
-                </div>
+                 </div>
             <button class="nav-btn next-btn" id="room-next">&#8594;</button>
         </div>
         <div class="room-bottom-links">
             <a href="detail.html?hall=1" class="btn-pill">一館全部房型</a>
             <a href="detail.html?hall=2" class="btn-pill">二館全部房型</a>
-            <a href="detail.html?hall=3" class="btn-pill">三館全部房型</a>
         </div>
     </section>
 
-    <section class="section contact-section" id="contact">
-        <div class="contact-content">
-            <h2>聯絡方式</h2>
-            <div id="contact-info">
-                </div>
+    <section class="section info-links-section" id="info-links">
+        <h2 class="room-zh-title" style="text-align: center; margin-bottom: 40px;">更多資訊</h2>
+        <div class="info-buttons-container">
+            <a href="info.html?id=booking" class="btn-pill">訂房資訊</a>
+            <a href="info.html?id=itinerary" class="btn-pill">行程安排</a>
+            <a href="info.html?id=rules" class="btn-pill">住房須知</a>
+            <a href="info.html?id=traffic" class="btn-pill">交通資訊</a>
+            <a href="info.html?id=subsidy" class="btn-pill">悠遊國旅住宿優惠</a>
         </div>
     </section>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -1,56 +1,61 @@
 // ==========================================
-// 1. Mock Data 與 Supabase 接口預留
+// 1. 初始化 Supabase 連線
 // ==========================================
+const { createClient } = supabase;
+const supabaseUrl = 'https://bwiqclfapgbngjhxlmdb.supabase.co'; 
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3aXFjbGZhcGdibmdqaHhsbWRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNjM3NDYsImV4cCI6MjA4NzgzOTc0Nn0.2ks4eSrU3BZICvqecTxKyIx1D30TpAeadUuQbGWEgao';
+const supabaseClient = createClient(supabaseUrl, supabaseKey);
 
-const mockBranchData = [
-    { id: 1, name: '一館', image_url: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80' },
-    { id: 2, name: '二館', image_url: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=400&q=80' },
-    { id: 3, name: '三館', image_url: 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=400&q=80' }
-];
-
-const mockRoomData = [
-    { id: 1, name: '簡約雙人房', hall_type: '一館', image_url: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80' },
-    { id: 2, name: '溫馨四人房', hall_type: '二館', image_url: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80' },
-    { id: 3, name: '景觀家庭房', hall_type: '三館', image_url: 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=800&q=80' },
-    { id: 4, name: '豪華海景套房', hall_type: '一館', image_url: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80' }
-];
-
-const mockContactData = {
-    address: { '一館': '台北市某某路1號', '二館': '台北市某某路2號', '三館': '台北市某某路3號' },
-    phone: '02-1234-5678',
-    line: '@melodylodge'
-};
-
+// 2. 真正去 Supabase 抓資料的函式 (已加上自動排序功能)
 async function fetchData(tableName) {
-    // 預留未來 Supabase 語法
-    if (tableName === 'branches') return mockBranchData;
-    if (tableName === 'rooms') return mockRoomData;
-    if (tableName === 'contact') return mockContactData;
+    // 加上 .order('id', { ascending: true }) 讓資料庫乖乖照 id 從小到大排好
+    const { data, error } = await supabaseClient
+        .from(tableName)
+        .select('*')
+        .order('id', { ascending: true }); 
+
+    console.log(`這是從 ${tableName} 抓回來的資料：`, data);
+
+    if (error) {
+        console.error(`抓取 ${tableName} 時發生錯誤:`, error);
+        return [];
+    }
+    return data;
 }
 
 // ==========================================
-// 2. 初始化與畫面渲染
+// 2. 初始化路由 (自帶雷達探測修復版)
 // ==========================================
-
 document.addEventListener('DOMContentLoaded', async () => {
+    console.log("🚀 網站載入完成，開始執行程式！");
     try {
-        const branches = await fetchData('branches');
-        const rooms = await fetchData('rooms');
-        const contact = await fetchData('contact');
-
-        renderBranches(branches);
-        initRoomCarousel(rooms);
-        renderContact(contact);
-        initHeroCarousel();
-        
-        // 加入這行：啟動滾動進場動畫
-        initScrollReveal(); 
-
+        if (document.getElementById('branch-container')) {
+            console.log("🏠 偵測到「首頁」，準備抓取首頁資料...");
+            const branches = await fetchData('branches');
+            const rooms = await fetchData('rooms');
+            const heroImages = await fetchData('hero_images'); // 抓取首頁輪播圖
+            // 👇 新增這行：像篩子一樣，只把 is_featured 是 true (有打勾) 的房間挑出來
+            const featuredRooms = rooms.filter(room => room.is_featured === true);
+            renderBranches(branches);
+            initRoomCarousel(featuredRooms);
+            initHeroCarousel(heroImages); // 把資料傳給第一屏
+            initScrollReveal(); 
+        } else if (document.querySelector('.detail-page')) {
+            console.log("📖 偵測到「詳情頁」");
+            const rooms = await fetchData('rooms');
+            initDetailPage(rooms);
+        } else if (document.querySelector('.info-page')) {
+            console.log("📄 偵測到「資訊頁」");
+            initInfoPage(); // 執行資訊頁邏輯
+        }
     } catch (error) {
-        console.error("資料載入發生錯誤:", error);
+        console.error("❌ 資料載入發生錯誤:", error);
     }
 });
 
+// ==========================================
+// 3. 渲染分館列表 (第二屏)
+// ==========================================
 function renderBranches(branches) {
     const container = document.getElementById('branch-container');
     container.innerHTML = '';
@@ -67,40 +72,45 @@ function renderBranches(branches) {
     });
 }
 
-function renderContact(contact) {
-    const container = document.getElementById('contact-info');
-    container.innerHTML = `
-        <p>地址</p>
-        <p>一館：${contact.address['一館']}</p>
-        <p>二館：${contact.address['二館']}</p>
-        <p>三館：${contact.address['三館']}</p>
-        <br>
-        <p>客服電話：${contact.phone}</p>
-        <p>官方 line：${contact.line}</p>
-    `;
+// ==========================================
+// 4. 資訊頁專屬邏輯 (info.html)
+// ==========================================
+async function initInfoPage() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const pageId = urlParams.get('id'); // 抓取網址上的 id (例如 booking, rules)
+
+    const pagesData = await fetchData('pages'); // 抓取 Supabase 的 pages 表
+    const currentPage = pagesData.find(p => p.slug === pageId);
+
+    if (currentPage) {
+        document.getElementById('info-title').innerText = currentPage.title;
+        // 使用 innerHTML 才能把你寫在資料庫裡的 <span style="color:red"> 變成真的紅色！
+        document.getElementById('info-content').innerHTML = currentPage.content;
+    } else {
+        document.getElementById('info-title').innerText = '找不到此頁面';
+        document.getElementById('info-content').innerHTML = '請確認 Supabase 資料庫中是否已建立對應的 slug 名稱，或點擊左上角返回首頁。';
+    }
 }
 
 // ==========================================
-// 3. 第三屏：3D 輪播動畫邏輯 (修復動畫瞬間切換問題)
+// 5. 第三屏：3D 輪播動畫邏輯
 // ==========================================
 function initRoomCarousel(rooms) {
     const carousel = document.getElementById('room-carousel');
     let currentIndex = 0;
 
-    // 第一步：只在「初始化」時建立一次 DOM 節點，不要每次點擊都刪除
     carousel.innerHTML = ''; 
     rooms.forEach((room) => {
         const card = document.createElement('div');
-        card.className = 'room-card hidden'; // 預設全部隱藏
+        card.className = 'room-card hidden'; 
         card.innerHTML = `
             <img src="${room.image_url}" alt="${room.name}">
             <div class="room-info-overlay">
-                <span>${room.hall_type}</span>
+                <span>${room.hall_name}</span>
                 <span>${room.name}</span>
             </div>
         `;
 
-        // 點擊中間的圖可以跳轉
         card.onclick = () => {
             if (card.classList.contains('center')) {
                 window.location.href = `detail.html?room=${room.id}`;
@@ -109,16 +119,13 @@ function initRoomCarousel(rooms) {
         carousel.appendChild(card);
     });
 
-    // 取得剛剛建立好的所有卡片
     const cards = carousel.querySelectorAll('.room-card');
 
-    // 第二步：建立專門「更新狀態」的函式，只改 class 不刪除節點
     function updateCarousel() {
+        if(cards.length === 0) return; 
         cards.forEach((card, index) => {
-            // 先把狀態洗掉，保留基礎的 room-card
             card.className = 'room-card';
 
-            // 根據當前的 currentIndex 給予新的狀態
             if (index === currentIndex) {
                 card.classList.add('center');
             } else if (index === (currentIndex - 1 + rooms.length) % rooms.length) {
@@ -131,40 +138,41 @@ function initRoomCarousel(rooms) {
         });
     }
 
-    // 第三步：綁定左右按鈕事件
-    // 注意這裡我們需要先移除舊的監聽器，避免重複綁定。最快的方式是直接覆蓋 onclick
     document.getElementById('room-prev').onclick = () => {
+        if(rooms.length === 0) return;
         currentIndex = (currentIndex - 1 + rooms.length) % rooms.length;
         updateCarousel();
     };
 
     document.getElementById('room-next').onclick = () => {
+        if(rooms.length === 0) return;
         currentIndex = (currentIndex + 1) % rooms.length;
         updateCarousel();
     };
 
-    // 初始執行一次，讓第一張圖顯示出來
     updateCarousel();
 }
 
-// 第一屏：滑鼠與觸控拖曳輪播 (無限循環 + 感應區修復)
-function initHeroCarousel() {
-    const carousel = document.getElementById('hero-carousel'); // 新增：抓取外層固定容器
+// ==========================================
+// 6. 第一屏：動態生成輪播圖 (串接 Supabase + 完美手感修復)
+// ==========================================
+function initHeroCarousel(heroData) {
+    const carousel = document.getElementById('hero-carousel'); 
     const track = document.getElementById('hero-track');
+    const dotsContainer = document.getElementById('hero-dots');
+
+    track.innerHTML = '';
+    dotsContainer.innerHTML = '';
+    if(!heroData || heroData.length === 0) return;
+
+    heroData.forEach((item, index) => {
+        // 【重點修復】：加上 draggable="false"，消滅瀏覽器原生的拖曳殘影！
+        track.innerHTML += `<img src="${item.image_url}" alt="Hero ${index}" class="hero-slide" draggable="false">`;
+        dotsContainer.innerHTML += `<div class="dot ${index === 0 ? 'active' : ''}"></div>`;
+    });
+
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('#hero-dots .dot');
-    
-    // 這裡放入 3 張第一屏的輪播圖
-    const heroImages = [
-        'https://images.unsplash.com/photo-1542314831-c6a4d14d8855?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80'
-    ];
-    
-    // 載入圖片
-    slides.forEach((slide, index) => {
-        slide.src = heroImages[index];
-    });
 
     let isDragging = false;
     let startPos = 0;
@@ -172,24 +180,21 @@ function initHeroCarousel() {
     let prevTranslate = 0;
     let currentIndex = 0;
 
-    // --- 重點修正：將監聽事件全部綁定在固定的 carousel 外層上 ---
     carousel.addEventListener('mousedown', dragStart);
     carousel.addEventListener('touchstart', dragStart, {passive: true});
-    
     carousel.addEventListener('mouseup', dragEnd);
     carousel.addEventListener('mouseleave', dragEnd);
     carousel.addEventListener('touchend', dragEnd);
-    
     carousel.addEventListener('mousemove', dragMove);
     carousel.addEventListener('touchmove', dragMove, {passive: true});
 
-    // 取得當前 X 座標 (判斷是滑鼠還是手指)
     function getPositionX(event) {
         return event.type.includes('mouse') ? event.pageX : event.touches[0].clientX;
     }
 
     function dragStart(event) {
         isDragging = true;
+        carousel.classList.add('dragging'); // 按住時變成抓緊的拳頭
         startPos = getPositionX(event);
         track.style.transition = 'none'; // 拖曳時取消動畫，緊跟游標
     }
@@ -204,41 +209,37 @@ function initHeroCarousel() {
     function dragEnd() {
         if (!isDragging) return;
         isDragging = false;
+        carousel.classList.remove('dragging'); // 放開時恢復手掌
         
         const movedBy = currentTranslate - prevTranslate;
-        track.style.transition = 'transform 0.3s ease-out'; // 放開時恢復動畫
+        track.style.transition = 'transform 0.3s ease-out'; // 放開時恢復滑動動畫
 
-        // 只要滑動超過 50px 就視為切換
         if (movedBy < -50) {
-            currentIndex += 1; // 往左滑 (看下一張)
+            currentIndex += 1; 
         } else if (movedBy > 50) {
-            currentIndex -= 1; // 往右滑 (看上一張)
+            currentIndex -= 1; 
         }
 
-        // --- 無限循環核心邏輯 ---
         if (currentIndex >= slides.length) {
-            currentIndex = 0; // 到最後一張時再往左滑，回到第一張
+            currentIndex = 0; 
         } else if (currentIndex < 0) {
-            currentIndex = slides.length - 1; // 在第一張時往右滑，跳到最後一張
+            currentIndex = slides.length - 1; 
         }
 
         updateCarouselPosition();
     }
 
     function updateCarouselPosition() {
-        // 確保寬度抓取正確
         const slideWidth = carousel.clientWidth; 
         currentTranslate = currentIndex * -slideWidth;
         prevTranslate = currentTranslate;
         track.style.transform = `translateX(${currentTranslate}px)`;
 
-        // 同步更新旁邊的點點
         dots.forEach((dot, index) => {
             dot.classList.toggle('active', index === currentIndex);
         });
     }
 
-    // 點擊點點也能直接切換
     dots.forEach((dot, index) => {
         dot.addEventListener('click', () => {
             currentIndex = index;
@@ -246,32 +247,118 @@ function initHeroCarousel() {
         });
     });
 
-    // 視窗大小改變時，重新對齊位置以免跑版
     window.addEventListener('resize', updateCarouselPosition);
 }
 
 // ==========================================
-// 4. 滾動進場動畫 (Scroll Reveal)
+// 7. 滾動進場動畫 (Scroll Reveal)
 // ==========================================
 function initScrollReveal() {
-    // 1. 自動幫第二屏與第三屏的重要元素加上 .reveal 類別 (就不用去改 HTML 了)
     const elementsToReveal = document.querySelectorAll('.branch-card, .room-section-header, .carousel-3d-container, .room-bottom-links');
     
     elementsToReveal.forEach(el => {
         el.classList.add('reveal');
     });
 
-    // 2. 設定觀察器：當元素露出畫面 15% 時觸發動畫
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
-                // 如果你希望往上滑回去時動畫不會重複播放，可以把下面這行解除註解：
-                // observer.unobserve(entry.target);
             }
         });
     }, { threshold: 0.15 });
 
-    // 3. 開始觀察這些元素
     elementsToReveal.forEach(el => observer.observe(el));
+}
+
+// ==========================================
+// 8. 詳情頁專屬邏輯
+// ==========================================
+function initDetailPage(allRooms) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const hallIdParam = urlParams.get('hall');
+    const roomIdParam = urlParams.get('room');
+
+    let currentHallRooms = [];
+    let activeRoom = null;
+
+    if (roomIdParam) {
+        activeRoom = allRooms.find(r => r.id == roomIdParam);
+        if (activeRoom) {
+            currentHallRooms = allRooms.filter(r => r.hall_name === activeRoom.hall_name);
+        }
+    } else if (hallIdParam) {
+        const targetHallName = ['一館', '二館', '三館'][hallIdParam - 1]; 
+        currentHallRooms = allRooms.filter(r => r.hall_name === targetHallName);
+        if (currentHallRooms.length > 0) activeRoom = currentHallRooms[0];
+    }
+
+    if (!activeRoom && allRooms.length > 0) {
+        currentHallRooms = allRooms.filter(r => r.hall_name === '一館');
+        activeRoom = currentHallRooms.length > 0 ? currentHallRooms[0] : allRooms[0];
+    }
+
+    if (!activeRoom) return; 
+
+    const titleEl = document.getElementById('detail-branch-title');
+    const rightListEl = document.getElementById('detail-room-list');
+
+    titleEl.innerText = activeRoom.hall_name;
+
+    function renderRightList() {
+        rightListEl.innerHTML = '';
+        currentHallRooms.forEach(room => {
+            const isActive = room.id === activeRoom.id ? 'active' : '';
+            const card = document.createElement('div');
+            card.className = `vertical-room-card ${isActive}`;
+            card.innerHTML = `
+                <img src="${room.image_url}" alt="${room.name}">
+                <div class="vertical-room-overlay">${room.name}</div>
+            `;
+            card.onclick = () => {
+                activeRoom = room;
+                renderRightList(); 
+                updateLeftContent();
+            };
+            rightListEl.appendChild(card);
+        });
+    }
+
+    let detailImgIndex = 0;
+    const mainImgEl = document.getElementById('detail-main-img');
+    const nameEl = document.getElementById('detail-room-name');
+    const descEl = document.getElementById('detail-room-desc');
+
+    function updateLeftContent() {
+        detailImgIndex = 0; 
+        nameEl.innerText = activeRoom.name;
+        descEl.innerText = activeRoom.desc;
+        changeDetailImage();
+    }
+
+    function changeDetailImage() {
+        mainImgEl.style.opacity = 0;
+        setTimeout(() => {
+            if(activeRoom.images && activeRoom.images.length > 0) {
+                 mainImgEl.src = activeRoom.images[detailImgIndex];
+            } else {
+                 mainImgEl.src = activeRoom.image_url; 
+            }
+            mainImgEl.style.opacity = 1;
+        }, 150);
+    }
+
+    document.getElementById('detail-prev').onclick = () => {
+        if(!activeRoom.images) return;
+        detailImgIndex = (detailImgIndex - 1 + activeRoom.images.length) % activeRoom.images.length;
+        changeDetailImage();
+    };
+    document.getElementById('detail-next').onclick = () => {
+        if(!activeRoom.images) return;
+        detailImgIndex = (detailImgIndex + 1) % activeRoom.images.length;
+        changeDetailImage();
+    };
+
+    renderRightList();
+    updateLeftContent();
 }

@@ -3,47 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>詳情頁 - 悠揚小筑</title>
+    <title>分館詳情 - 小麻雀的家</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        .detail-section {
-            background-color: var(--beige);
-            align-items: center;
-            text-align: center;
-        }
-        .detail-container {
-            width: 80%;
-            padding: 40px;
-            background: var(--white);
-            border-radius: 30px;
-            border: 1px solid #ddd;
-            min-height: 50vh;
-        }
-        .nav-bar {
-            width: 100%;
-            padding: 20px;
-            position: absolute;
-            top: 0; left: 0;
-        }
-    </style>
 </head>
-<body>
+<body class="detail-page">
     <div class="nav-bar">
         <a href="index.html" class="btn-pill btn-invert">&#8592; 回首頁</a>
     </div>
-    <section class="section detail-section">
-        <div class="detail-container">
-            <h1 id="detail-title">載入中...</h1>
-            <p>這是一個延續首頁大圓角與留白邊界美學的詳情頁。</p>
+
+    <main class="detail-container">
+        
+        <div class="detail-left">
+            <h2 class="branch-detail-title" id="detail-branch-title">載入中...</h2>
+
+            <div class="detail-carousel-wrapper">
+                <button class="nav-btn prev-btn" id="detail-prev">&#8592;</button>
+                <div class="detail-carousel-inner">
+                    <img id="detail-main-img" src="" alt="Room Detail">
+                </div>
+                <button class="nav-btn next-btn" id="detail-next">&#8594;</button>
+            </div>
+
+            <div class="detail-description-box">
+                <h3 id="detail-room-name">房型名稱</h3>
+                <p id="detail-room-desc">房型詳細介紹載入中...</p>
+            </div>
         </div>
-    </section>
-    <script>
-        // 簡單抓取 URL 參數作為動態標題
-        const urlParams = new URLSearchParams(window.location.search);
-        const hallId = urlParams.get('hall');
-        if(hallId) {
-            document.getElementById('detail-title').innerText = `第 ${hallId} 館詳細資訊`;
-        }
-    </script>
+
+        <div class="detail-right" id="detail-room-list">
+            </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
 </body>
 </html>

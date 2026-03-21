@@ -43,116 +43,125 @@ body, html {
     color: var(--white);
 }
 
-/* --- 第一屏：Hero Section --- */
-.hero-section { 
-    background-color: var(--white); 
-    align-items: center; 
-    justify-content: flex-start; /* 讓整個內容從置中改為靠上排 */
-    padding-top: 8vh; /* 距離頂部留 8% 視窗高度 (可自行微調) */
-}
-
-.hero-carousel { 
-    width: 80%; 
-    height: 60vh; 
-    border-radius: 30px; 
-    overflow: hidden; /* 隱藏超出軌道的照片 */
-    padding: 10px; 
-    border: 1px solid #ddd; 
-    position: relative; 
-    user-select: none; /* 防止滑鼠拖曳時反白到其他元素 */
-}
-
-/* 滑動軌道，讓 3 張圖橫向排列 */
-.hero-track {
+/* --- 第一屏：Hero Section 終極乾淨版 --- */
+.hero-section {
+    background-color: var(--white);
     display: flex;
+    flex-direction: column; /* 讓圖片在上、文字在下 */
+    align-items: center;    /* 整體置中 */
+    justify-content: center;
+    padding-top: 50px;      /* 頂部留白 */
+    gap: 30px;              /* 圖片跟下方文字的距離 */
+    min-height: 100vh;
+}
+
+/* 圖片輪播外框 (精準設定 1200x700) */
+.hero-carousel {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;   /* 限制最大寬度 */
+    height: 700px;       /* 固定高度 */
+    border-radius: 30px; /* 加上漂亮的圓角 */
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08); /* 淡淡的高級陰影 */
+}
+
+/* 加上這個：當滑鼠按住拖曳時，變成抓緊的拳頭 */
+.hero-carousel.dragging {
+    cursor: grabbing;
+}
+
+/* 確保照片不會被圈選反白 */
+.hero-slide {
     width: 100%;
     height: 100%;
-    transition: transform 0.3s ease-out; /* 滑動的平滑過渡 */
-    cursor: grab; /* 提示可抓取 */
+    object-fit: cover;
+    flex-shrink: 0;
+    user-select: none; /* 防止反白 */
+    -webkit-user-drag: none; /* 強制防止某些瀏覽器的圖片拖曳 */
 }
 
-.hero-track:active {
-    cursor: grabbing; /* 抓取中的游標 */
+.hero-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.3s ease-out;
 }
 
-.hero-slide { 
-    flex: 0 0 100%; /* 確保每張圖嚴格佔滿 100% 容器寬度，解決滑不動的問題 */
-    width: 100%; 
-    height: 100%; 
-    object-fit: cover; 
-    border-radius: 20px; 
-    pointer-events: none; /* 防止圖片自帶的拖曳干擾 */
+.hero-slide {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 確保照片比例不變形 */
+    flex-shrink: 0;
 }
 
-/* 點點對齊照片置中 */
-.hero-dots { 
-    position: absolute; 
-    right: 30px; /* 距離照片右側邊緣 */
-    top: 50%; /* 針對照片容器垂直置中 */
-    transform: translateY(-50%); /* 精準修正置中位置 */
-    display: flex; 
-    flex-direction: column; 
-    gap: 15px; 
-    z-index: 10;
-}
-
-.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--text-dark); cursor: pointer; background: transparent; transition: 0.3s;}
-.dot.active { background-color: var(--text-dark); transform: scale(1.2); /* 當前圓點稍微放大 */}
-
-.hero-bottom-bar { 
-    width: 100%; 
-    position: absolute; 
-    bottom: 12%; /* 從原本的 5% 往上提，讓標題跟按鈕也一起往上 */
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    padding: 0 10%; 
-    box-sizing: border-box; 
-}
-
-/* 第一屏標題容器（保持在底部正中央） */
-.hero-title-wrapper {
+/* 輪播圖的小點點 */
+.hero-dots {
     position: absolute;
+    bottom: 25px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
-    align-items: flex-start; /* 讓英文對齊中文的左側開頭 */
-    z-index: 10;
+    gap: 12px;
+}
+.hero-dots .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+.hero-dots .dot.active {
+    background: var(--white);
 }
 
-/* 英文小字（與第三屏相同的手繪感） */
+/* 圖片正下方的資訊列 (左右對齊) */
+.hero-info-bar {
+    width: 100%;
+    max-width: 1200px; /* 跟圖片一樣寬 */
+    display: flex;
+    justify-content: space-between; /* 讓標題在左，按鈕跑到最右邊 */
+    align-items: flex-end; /* 底部對齊 */
+    padding: 0 10px; /* 兩側微調留白 */
+    box-sizing: border-box;
+}
+
+/* 標題區塊 */
+.hero-title-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 .hero-en-title {
     font-family: 'Brush Script MT', 'Comic Sans MS', cursive, sans-serif;
-    font-size: 1.5rem; /* 配合放大後的中文稍微調大 */
+    font-size: 1.5rem;
     color: #888;
-    margin-bottom: -10px; /* 往下靠近中文，製造疊加感 */
+    margin-bottom: -10px; 
     margin-left: 5px;
 }
 
-/* 悠揚小筑 主標題 */
 .main-title {
-    font-size: 4rem; /* 從原本的 2rem 放大兩倍！ */
+    font-size: 4rem; 
     letter-spacing: 5px;
     margin: 0;
     color: var(--dark-gray);
-    position: relative; /* 為了讓底色可以絕對定位在它身上 */
+    position: relative; 
     z-index: 1;
 }
 
-/* 悠揚小筑的卡其色手繪底色 */
+/* 小麻雀的家 的卡其色手繪底色 */
 .main-title::after {
     content: '';
     position: absolute;
-    bottom: 8px; /* 調整底色垂直位置 */
-    left: -5px; /* 稍微超出文字一點點比較自然 */
-    width: calc(100% + 5px); /* 寬度涵蓋整個字 */
-    height: 35%; /* 只蓋住文字下半部 */
-    background-color: #d3c7ba; /* 卡其色 */
-    z-index: -1; /* 墊在文字後方 */
+    bottom: 8px; 
+    left: -5px; 
+    width: calc(100% + 5px); 
+    height: 35%; 
+    background-color: #d3c7ba; 
+    z-index: -1; 
     border-radius: 2px;
     opacity: 0.9;
-    transform: skewX(-15deg); /* 微微傾斜的手繪感 */
+    transform: skewX(-15deg); 
 }
 
 /* --- 第二屏：分館介紹 修正版 (僅放大照片主體) --- */
@@ -425,9 +434,42 @@ body, html {
 
 .room-bottom-links { margin-top: 30px; display: flex; gap: 20px; }
 
-/* --- 第四屏：聯絡資訊 --- */
-.contact-section { background-color: var(--dark-gray); color: var(--white); align-items: center; }
-.contact-content { width: 60%; max-width: 600px; line-height: 2; letter-spacing: 1px; }
+/* ==============================================
+   首頁第四屏：資訊按鈕區塊 (高級深灰版 - 終極修正)
+   ============================================== */
+.info-links-section {
+    background-color: var(--dark-gray) !important; /* 強制變深灰底色 */
+    align-items: center;
+    color: var(--white) !important; 
+}
+
+/* 強制讓「更多資訊」這個大標題變成白色 */
+.info-links-section .room-zh-title {
+    color: var(--white) !important;
+}
+
+.info-buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    max-width: 800px;
+}
+
+/* 讓按鈕變成「白框白字」 */
+.info-buttons-container .btn-pill {
+    font-size: 1.2rem;
+    padding: 15px 35px;
+    border: 1px solid var(--white) !important; 
+    color: var(--white) !important;
+    background-color: transparent !important;
+}
+
+/* 滑鼠游標移過去按鈕時，變成「白底深灰字」 */
+.info-buttons-container .btn-pill:hover {
+    background-color: var(--white) !important;
+    color: var(--dark-gray) !important;
+}
 
 /* ================================ */
 /* 滾動視差與進場動畫 (Scroll Reveal)  */
@@ -450,3 +492,273 @@ body, html {
 .branch-card:nth-child(1).reveal { transition-delay: 0.1s; }
 .branch-card:nth-child(2).reveal { transition-delay: 0.3s; }
 .branch-card:nth-child(3).reveal { transition-delay: 0.5s; }
+
+/* ================================ */
+/* 詳情頁專屬樣式 (detail.html) 終極乾淨版 */
+/* ================================ */
+
+/* 整個頁面底色與全螢幕佈局 */
+.detail-page {
+    background-color: var(--beige);
+    height: 100vh;
+    overflow: hidden; 
+    padding-top: 80px; 
+    box-sizing: border-box;
+}
+
+.nav-bar {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    z-index: 100;
+}
+
+/* 兩欄式容器：保持大間距 */
+.detail-container {
+    display: flex;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: 100px; 
+    height: calc(100vh - 100px); 
+    padding: 0 20px 20px 20px;
+}
+
+/* === 左側區塊 === */
+.detail-left {
+    flex: 2; 
+    display: flex;
+    flex-direction: column;
+    gap: 30px; 
+    overflow-y: auto; 
+    padding-right: 10px;
+    padding-bottom: 50px;
+}
+
+/* 隱藏滾動條讓畫面更乾淨 */
+.detail-left::-webkit-scrollbar, .detail-right::-webkit-scrollbar { width: 0px; }
+
+/* 手繪館別標題 */
+.branch-detail-title {
+    font-size: 2.5rem;
+    color: var(--dark-gray);
+    position: relative;
+    margin: 0;
+    width: fit-content;
+    z-index: 1;
+}
+.branch-detail-title::after {
+    content: '';
+    position: absolute;
+    bottom: 5px; left: -5px;
+    width: calc(100% + 10px); height: 40%;
+    background-color: #d3c7ba;
+    z-index: -1;
+    border-radius: 2px;
+    transform: skewX(-15deg);
+}
+
+/* 左側：簡單圖片切換輪播 (純白島嶼，零陰影) */
+.detail-carousel-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9; 
+    background: var(--white);
+    padding: 15px; 
+    border-radius: 30px; 
+    border: none; 
+    box-shadow: none; /* 【重點修正】完全移除陰影，消除灰灰的髒污感 */
+    display: flex;
+    align-items: center;
+}
+
+.detail-carousel-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+}
+
+.detail-carousel-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.4s ease; 
+}
+
+.detail-carousel-wrapper .prev-btn { position: absolute; left: 30px; }
+.detail-carousel-wrapper .next-btn { position: absolute; right: 30px; }
+
+/* 左側：介紹內文框 (純白島嶼，零陰影) */
+.detail-description-box {
+    background: var(--white);
+    padding: 40px; 
+    border-radius: 30px;
+    border: none; 
+    box-shadow: none; /* 【重點修正】完全移除陰影 */
+    line-height: 2; 
+}
+
+.detail-description-box h3 { margin-top: 0; font-size: 1.6rem; letter-spacing: 2px;}
+
+/* === 右側：垂直無限滾動選單 === */
+.detail-right {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    gap: 35px; 
+    overflow-y: auto; 
+    padding-right: 5px; 
+    padding-bottom: 100px; 
+}
+
+/* 右側：房型卡片 (純白島嶼，零陰影) */
+.vertical-room-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    border-radius: 30px;
+    padding: 12px;
+    background: var(--white);
+    border: none; 
+    box-shadow: none; /* 【重點修正】完全移除陰影 */
+    cursor: pointer;
+    transition: opacity 0.3s ease; /* 改用透明度動畫 */
+    flex-shrink: 0; 
+    opacity: 0.5; /* 【重點修正】預設非選中的房間變成半透明 */
+}
+
+/* 懸停與選中狀態 (絕對不放大、不加框) */
+.vertical-room-card:hover, 
+.vertical-room-card.active { 
+    opacity: 1; /* 滑到或選中時變完全清晰 */
+    transform: none; /* 【重點修正】移除放大效果，解決右側切邊的問題！ */
+    box-shadow: none; /* 【重點修正】移除黑框，解決第一個長不一樣的問題！ */
+}
+
+.vertical-room-card img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 18px;
+}
+
+/* 右側：浮層標籤 */
+.vertical-room-overlay {
+    position: absolute;
+    bottom: 25px; left: 25px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--text-dark);
+    font-size: 1.1rem;
+    font-weight: bold;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+/* 【重點修正】選中時的優雅提示：標籤反黑 */
+.vertical-room-card.active .vertical-room-overlay {
+    background: var(--text-dark);
+    color: var(--white);
+}
+
+/* 1. 左側：簡單圖片切換輪播 */
+.detail-carousel-wrapper {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box; /* 【重點新增】解決寬度撐破的問題 */
+    aspect-ratio: 16/9; 
+    background: var(--white);
+    padding: 15px; 
+    /* ... (下面原本的設定維持不變) ... */
+    border-radius: 30px; 
+    border: none; 
+    box-shadow: none; 
+    display: flex;
+    align-items: center;
+}
+
+/* 2. 左側：介紹內文框 */
+.detail-description-box {
+    box-sizing: border-box; /* 【重點新增】 */
+    background: var(--white);
+    padding: 40px; 
+    /* ... (下面原本的設定維持不變) ... */
+    border-radius: 30px;
+    border: none; 
+    box-shadow: none; 
+    line-height: 2; 
+}
+
+/* 3. 右側：房型卡片 (被切掉的元兇) */
+.vertical-room-card {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box; /* 【重點新增】把 padding 限制在 100% 內，右邊就不會被切掉了！ */
+    aspect-ratio: 4/3;
+    border-radius: 30px;
+    padding: 12px;
+    /* ... (下面原本的設定維持不變) ... */
+    background: var(--white);
+    border: none; 
+    box-shadow: none; 
+    cursor: pointer;
+    transition: opacity 0.3s ease; 
+    flex-shrink: 0; 
+    opacity: 0.5; 
+}
+
+/* 首頁第四屏：資訊按鈕區塊 */
+.info-links-section {
+    background-color: var(--white);
+    align-items: center;
+}
+.info-buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    max-width: 800px;
+}
+.info-buttons-container .btn-pill {
+    font-size: 1.2rem;
+    padding: 15px 35px;
+}
+
+/* 資訊頁專屬樣式 (info.html) */
+.info-page {
+    background-color: var(--beige);
+    min-height: 100vh;
+    padding-top: 100px;
+    box-sizing: border-box;
+}
+.info-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px 50px 20px;
+}
+.info-box {
+    background: var(--white);
+    padding: 50px;
+    border-radius: 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+}
+.info-title {
+    font-size: 2rem;
+    color: var(--dark-gray);
+    margin-top: 0;
+    margin-bottom: 30px;
+    text-align: center;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 20px;
+}
+.info-content {
+    line-height: 2;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+}
+/* 在 Supabase 裡寫的 h3 標題會吃到這個樣式 */
+.info-content h3 {
+    margin-top: 30px;
+    color: var(--dark-gray);
+    border-left: 4px solid #d3c7ba;
+    padding-left: 10px;
+}
