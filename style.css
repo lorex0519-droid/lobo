@@ -164,77 +164,87 @@ body, html {
     transform: skewX(-15deg); 
 }
 
-/* --- 第二屏：分館介紹 修正版 (僅放大照片主體) --- */
-.branch-section { 
+/* 第一屏中間的介紹文字 */
+.hero-intro-text {
+    max-width: 450px;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text-dark);
+    margin: 0 30px;
+}
+
+/* ==========================================
+   第二屏：分館介紹 (保留原汁原味 + 旁邊加字)
+   ========================================== */
+.branch-section {
     background-color: var(--beige); 
-    padding: 5rem 2rem; /* 再增加上下邊距，內容更顯得開闊大氣 */
+    padding: 100px 20px;
 }
 
-.branch-container { 
-    display: flex; 
-    justify-content: space-around; 
-    gap: 80px; /* 進一步調寬間距 */
-    max-width: 1400px; 
-    margin: 0 auto; 
-    width: 100%; 
+.branch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 100px; /* 一館跟二館的上下間距 */
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
 }
 
-.branch-card { 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    width: calc(33.33% - 53.33px); /* 重新計算寬度以適應新 Gap */
-    transition: none; /* 核心修正：移除卡片整體的 Hover 過渡 */
+/* 讓文字跟卡片左右並排 */
+.branch-row {
+    display: flex;
+    align-items: center; /* 垂直置中 */
+    justify-content: space-between;
+    gap: 60px; /* 文字跟卡片的距離 */
+    width: 100%;
 }
 
-/* 核心修正：移除整個卡片的浮動與放大特效，確保標題不跟著跑 */
-.branch-card:hover {
-    transform: none; /* */
-    box-shadow: none; /* */
+/* 二館反轉：變成卡片在左，文字在右 */
+.branch-row.reverse {
+    flex-direction: row-reverse;
 }
 
-/* 核心新增：優化放大特效。當滑鼠移到卡片上時，僅讓包裹照片的容器放大 */
-.branch-card:hover .branch-img-container {
-    transform: translateY(-8px) scale(1.05); /* 向上浮動和放大照片 */
-    box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* 增加深度陰影 */
+/* 新增的文字區塊 */
+.branch-text-box {
+    flex: 1; /* 佔一半空間 */
+    font-size: 1.15rem;
+    line-height: 2.2;
+    color: var(--text-dark);
+    text-align: justify;
 }
 
-.branch-title { 
-    background: linear-gradient(100deg, #d3c7ba 0%, #e6dacd 100%); 
-    padding: 8px 25px; 
-    border-radius: 20px 50px 20px 50px; 
-    margin-bottom: 25px; 
-    font-weight: bold; 
-    font-size: 1.2rem; 
-    position: relative; /*確保不會被陰影蓋住*/
-    z-index: 5;
+/* 👇 幫你把你原本的卡片樣式找回來了 👇 */
+.branch-card {
+    flex: 1; /* 佔另一半空間 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
 }
 
-.branch-img-container { 
-    width: 100%; 
-    aspect-ratio: 3/4; 
-    border: 1px solid #ccc; 
-    padding: 12px; 
-    border-radius: 25px; 
-    margin-bottom: 25px; 
-    background: var(--white); 
-    transition: all 0.3s ease; /* 將過渡移到此處 */
-    overflow: hidden; /*確保放大時圓角還在*/
-    z-index: 10;
-    position: relative;
+.branch-title {
+    font-size: 2rem;
+    color: var(--dark-gray);
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-.branch-img-container img { 
-    width: 100%; 
-    height: 100%; 
-    object-fit: cover; 
-    border-radius: 15px; 
+.branch-img-container {
+    width: 100%;
+    border-radius: 20px; /* 你原本的圓角 */
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
-/* more 按鈕，確保 Hover 特效還在 */
-.branch-card .btn-pill {
-    position: relative;
-    z-index: 5;
+.branch-img-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.branch-img-container:hover img {
+    transform: scale(1.05);
 }
 
 /* --- 第三屏：精選房型 (3D 輪播) --- */

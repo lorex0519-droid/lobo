@@ -33,14 +33,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.log("🏠 偵測到「首頁」，準備抓取首頁資料...");
             const branches = await fetchData('branches');
             const rooms = await fetchData('rooms');
-            const heroImages = await fetchData('hero_images'); // 抓取首頁輪播圖
-            // 👇 新增這行：像篩子一樣，只把 is_featured 是 true (有打勾) 的房間挑出來
+            const heroImages = await fetchData('hero_images'); 
+            
+            // 👇 新增：去 pages 抓第一屏的介紹文字
+            const pagesData = await fetchData('pages');
+            const heroIntroData = pagesData.find(p => p.slug === 'hero_intro');
+            if (heroIntroData && document.getElementById('hero-intro')) {
+                document.getElementById('hero-intro').innerHTML = heroIntroData.content;
+            }
+
             const featuredRooms = rooms.filter(room => room.is_featured === true);
+
             renderBranches(branches);
-            initRoomCarousel(featuredRooms);
-            initHeroCarousel(heroImages); // 把資料傳給第一屏
+            initRoomCarousel(featuredRooms); 
+            initHeroCarousel(heroImages); 
             initScrollReveal(); 
-        } else if (document.querySelector('.detail-page')) {
+        }else if (document.querySelector('.detail-page')) {
             console.log("📖 偵測到「詳情頁」");
             const rooms = await fetchData('rooms');
             initDetailPage(rooms);
@@ -54,38 +62,65 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ==========================================
-// 3. 渲染分館列表 (第二屏)
+// 3. 渲染分館列表 (保留原汁原味卡片 + 旁邊加字)
 // ==========================================
 function renderBranches(branches) {
     const container = document.getElementById('branch-container');
     container.innerHTML = '';
-    branches.forEach(branch => {
+    
+    // 給外層一個新名字用來排版
+    container.className = 'branch-list'; 
+
+    branches.forEach((branch, index) => {
+        // 第0個(一館)不反轉：文字左、卡片右
+        // 第1個(二館)反轉：卡片左、文字右
+        const isReverse = index % 2 !== 0 ? 'reverse' : ''; 
+        
         container.innerHTML += `
-            <div class="branch-card">
-                <div class="branch-title">${branch.name}</div>
-                <div class="branch-img-container">
-                    <img src="${branch.image_url}" alt="${branch.name}">
+            <div class="branch-row ${isReverse}">
+                
+                <div class="branch-text-box">
+                    <p>${branch.description || '介紹文字建置中...'}</p>
                 </div>
-                <a href="detail.html?hall=${branch.id}" class="btn-pill btn-invert">more</a>
+                
+                <div class="branch-card">
+                    <div class="branch-title">${branch.name}</div>
+                    <div class="branch-img-container">
+                        <img src="${branch.image_url}" alt="${branch.name}">
+                    </div>
+                    <a href="detail.html?hall=${branch.id}" class="btn-pill btn-invert">more</a>
+                </div>
+
             </div>
         `;
     });
 }
 
 // ==========================================
-// 4. 資訊頁專屬邏輯 (info.html)
+// 4. 資訊頁專屬邏輯 (info.html) - 雙框框升級版
 // ==========================================
 async function initInfoPage() {
     const urlParams = new URLSearchParams(window.location.search);
-    const pageId = urlParams.get('id'); // 抓取網址上的 id (例如 booking, rules)
+    const pageId = urlParams.get('id'); 
 
-    const pagesData = await fetchData('pages'); // 抓取 Supabase 的 pages 表
+    const pagesData = await fetchData('pages'); 
     const currentPage = pagesData.find(p => p.slug === pageId);
 
     if (currentPage) {
+        // 填入第一個框框的資料
         document.getElementById('info-title').innerText = currentPage.title;
-        // 使用 innerHTML 才能把你寫在資料庫裡的 <span style="color:red"> 變成真的紅色！
         document.getElementById('info-content').innerHTML = currentPage.content;
+
+        // 判斷：如果資料庫有填寫 title2 或 content2，就把第二個框框顯示出來！
+        const box2 = document.getElementById('info-box-2');
+        if (currentPage.title2 || currentPage.content2) {
+            document.getElementById('info-title-2').innerText = currentPage.title2 || '';
+            document.getElementById('info-content-2').innerHTML = currentPage.content2 || '';
+            box2.style.display = 'block'; // 變魔術！顯示第二個框框
+        } else {
+            box2.style.display = 'none'; // 沒有資料就乖乖隱藏
+        }
+
     } else {
         document.getElementById('info-title').innerText = '找不到此頁面';
         document.getElementById('info-content').innerHTML = '請確認 Supabase 資料庫中是否已建立對應的 slug 名稱，或點擊左上角返回首頁。';
@@ -288,7 +323,7 @@ function initDetailPage(allRooms) {
             currentHallRooms = allRooms.filter(r => r.hall_name === activeRoom.hall_name);
         }
     } else if (hallIdParam) {
-        const targetHallName = ['一館', '二館', '三館'][hallIdParam - 1]; 
+        const targetHallName = ['一館', '二館'][hallIdParam - 1]; 
         currentHallRooms = allRooms.filter(r => r.hall_name === targetHallName);
         if (currentHallRooms.length > 0) activeRoom = currentHallRooms[0];
     }
